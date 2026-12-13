@@ -23,6 +23,7 @@ from ecrans_stock import page_materiel, page_stock
 from referentiel import (APP_NOM, MANIFESTATION_GENERALE, MODES_PAIEMENT, MOIS, ROLES, ROLES_ADMIN,
                          ROLES_LIBELLES, SENS, TABLES, categories)
 from stockage import lire_config
+from demo import UTILISATEUR as UTILISATEUR_DEMO, est_demo, reinitialiser_demo
 
 
 # ====================================================================== accès
@@ -34,6 +35,9 @@ def auth_configuree() -> bool:
 
 
 def controler_acces() -> bool:
+    if est_demo():
+        st.session_state.update(email=UTILISATEUR_DEMO, nom="Visiteur", role="president")
+        return True
     conf = lire_config()
     if not auth_configuree():
         if conf.get("backend") == "google":
@@ -66,7 +70,7 @@ def controler_acces() -> bool:
 def sauvegarde_automatique() -> None:
     """Une sauvegarde Excel horodatée par jour, déclenchée à la première connexion."""
     aujourd_hui = date.today().isoformat()
-    if st.session_state.get("sauvegarde_verifiee") == aujourd_hui:
+    if est_demo() or st.session_state.get("sauvegarde_verifiee") == aujourd_hui:
         return
     st.session_state["sauvegarde_verifiee"] = aujourd_hui
     if parametre("derniere_sauvegarde") == aujourd_hui or charger("operations").empty:
@@ -558,7 +562,11 @@ def main():
     with st.sidebar:
         st.markdown(f"### 🎪 {parametre('nom_association', 'Comité des Fêtes')}")
         st.caption(f"{st.session_state['nom']} · {ROLES_LIBELLES.get(st.session_state['role'], '')}")
-        if auth_configuree():
+        if est_demo():
+            st.info("🎭 **Démonstration** : comité fictif, données inventées. Essayez tout librement : "
+                    "rien n'est enregistré et personne d'autre ne voit vos essais.")
+            st.button("🔄 Remettre la démo à zéro", on_click=reinitialiser_demo)
+        elif auth_configuree():
             st.button("Se déconnecter", on_click=st.logout)
         else:
             st.warning("Mode essai : données locales, sans connexion.")

@@ -8,23 +8,37 @@ import streamlit as st
 
 import metier
 from referentiel import MANIFESTATION_GENERALE, MANIFESTATIONS_DEFAUT, ROLES_ADMIN, ROLES_SAISIE
+from demo import backend_demo, est_demo
 from stockage import creer_backend, lire_config
 
 
 
 # ====================================================================== socle
 @st.cache_resource
-def backend():
+def _backend_partage():
     return creer_backend(lire_config())
 
 
+def backend():
+    """Stockage de l'association ; en démonstration, copie fictive propre à chaque visiteur."""
+    if est_demo():
+        return backend_demo()
+    return _backend_partage()
+
+
 @st.cache_data(ttl=120, show_spinner=False)
+def _charger_partage(table: str) -> pd.DataFrame:
+    return _backend_partage().lire(table)
+
+
 def charger(table: str) -> pd.DataFrame:
-    return backend().lire(table)
+    if est_demo():
+        return backend_demo().lire(table)
+    return _charger_partage(table)
 
 
 def rafraichir():
-    charger.clear()
+    _charger_partage.clear()
 
 
 def eur(x: float) -> str:
