@@ -24,6 +24,7 @@ from referentiel import (APP_NOM, MANIFESTATION_GENERALE, MODES_PAIEMENT, MOIS, 
                          ROLES_LIBELLES, SENS, TABLES, categories)
 from stockage import lire_config
 from demo import UTILISATEUR as UTILISATEUR_DEMO, est_demo, reinitialiser_demo
+from import_helloasso import page_import_helloasso
 
 
 # ====================================================================== accès
@@ -576,7 +577,8 @@ def main():
                      st.Page(page_rapports, title="Rapports d'AG", icon="📄", url_path="rapports")],
         "Comptabilité": [st.Page(page_saisie, title="Saisir une opération", icon="✏️", url_path="saisie"),
                          st.Page(page_operations, title="Opérations", icon="📒", url_path="operations"),
-                         st.Page(page_import, title="Import Excel", icon="📥", url_path="import")],
+                         st.Page(page_import, title="Import Excel", icon="📥", url_path="import"),
+                         st.Page(page_import_helloasso, title="Import HelloAsso", icon="💳", url_path="helloasso")],
         "Logistique": [st.Page(page_stock, title="Stock boissons et alimentation", icon="🍺", url_path="stock"),
                        st.Page(page_materiel, title="Matériel", icon="⛺", url_path="materiel"),
                        st.Page(page_prets, title="Prêts aux associations", icon="🤝", url_path="prets")],
